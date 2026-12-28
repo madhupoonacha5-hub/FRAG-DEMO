@@ -16,6 +16,7 @@ button.on{background:var(--ink);color:#fff;border-color:var(--ink)}button:focus-
 .t{font-size:11px;font-weight:800;color:#fff;border-radius:20px;padding:3px 10px;background:var(--gr)}.t.a{background:var(--am)}.t.r{background:var(--re)}
 .note{margin-top:14px;padding:12px 14px;border-left:4px solid var(--am);background:#c98a2b14;border-radius:8px}
 input[type=range]{width:100%;accent-color:var(--te)}footer{margin-top:20px;font-size:13px;color:var(--mu)}
+.gcc{margin-top:18px;background:#fff;border:1px solid #dfded4;border-radius:18px;padding:16px 22px}.gcc summary{cursor:pointer;font:700 18px Georgia,serif}.gcc summary:focus-visible{outline:3px solid var(--am)}.gcc h3{font:700 16px Georgia,serif;margin:18px 0 0}
 @media print{nav,.bar{display:none}.card{display:block;box-shadow:none;margin-bottom:12px;break-inside:avoid}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
@@ -56,12 +57,22 @@ input[type=range]{width:100%;accent-color:var(--te)}footer{margin-top:20px;font-
 <div class="note" id="gn"><b>Q-48213 proceeds, with flags.</b> Missing support SKU and discount anomaly are logged without blocking.</div></section>
 
 <section class="card" data-n="5. Prove"><h2>Does this pay back?</h2><div class="mu">Illustrative; replace with real baselines</div>
-<p>Renewable ARR: <b id="av"></b><input type="range" id="arr" min="100" max="3000" step="50" value="900" aria-label="Renewable ARR in millions"></p>
-<p>ARR at risk per year: <b id="rv"></b><input type="range" id="risk" min="2" max="25" value="10" aria-label="Percent of ARR at risk"></p>
-<div class="note">Recovered leakage: <b id="h"></b> a year · ARR protected: <b id="s"></b><br><span class="mu">Assumes 0.7% leakage recovery and 20% of at-risk ARR saved.</span></div></section>
+<p>Renewable ARR: <b id="av">$900M</b><input type="range" id="arr" min="100" max="3000" step="50" value="900" aria-label="Renewable ARR in millions"></p>
+<p>ARR at risk per year: <b id="rv">10%</b><input type="range" id="risk" min="2" max="25" value="10" aria-label="Percent of ARR at risk"></p>
+<div class="note">Recovered leakage: <b id="h">$6.3M</b> a year · ARR protected: <b id="s">$18.0M</b><br><span class="mu">Assumes 0.7% leakage recovery and 20% of at-risk ARR saved.</span></div></section>
 
+<details class="gcc"><summary>GCC operating view: how this pattern would run a capability centre</summary>
+<p class="mu">A proposed approach with illustrative items. Not live data or results from any organisation.</p>
+<h3>Executive scorecard</h3>
+<div class="scroll"><table><tr><th>Dimension</th><th>Sample measure</th><th>Owner</th></tr><tr><td>Delivery</td><td>Milestones met against plan</td><td>Portfolio leads</td></tr><tr><td>Finance</td><td>Forecast variance and unit cost</td><td>Finance partner</td></tr><tr><td>Workforce and talent</td><td>Capacity, attrition, succession cover</td><td>HR and functional leads</td></tr><tr><td>AI productivity</td><td>Capacity released, cycle time, quality</td><td>Use-case owners</td></tr><tr><td>Risk and resilience</td><td>Aged risks, overdue controls, recovery tests</td><td>GRC owners</td></tr><tr><td>Stakeholders</td><td>Service feedback and escalations</td><td>GCC leadership</td></tr></table></div>
+<h3>Monthly review: decisions needed</h3>
+<div class="scroll"><table><tr><th>Issue</th><th>Options and trade-off</th><th>Owner</th><th>Closed when</th></tr><tr><td>Audit action past due</td><td>Add capacity now, or accept risk with sign-off</td><td>Control owner</td><td>Evidence accepted</td></tr><tr><td>Recovery test missed target</td><td>Fix and retest, or revise the target</td><td>Service owner</td><td>Retest passes</td></tr><tr><td>AI pilot ready to scale</td><td>Stay in shadow, or enforce with human approval</td><td>Use-case owner</td><td>Gate criteria met</td></tr></table></div>
+<h3>First 90 days</h3>
+<div class="scroll"><table><tr><th>Days</th><th>Focus</th><th>Output</th></tr><tr><td>1–30</td><td>Listen and baseline</td><td>Portfolio, risk and budget inventory</td></tr><tr><td>31–60</td><td>Set the rhythm</td><td>Agreed scorecard and decision log</td></tr><tr><td>61–90</td><td>Decide and deliver</td><td>First quarterly review and prioritised AI pipeline</td></tr></table></div>
+</details>
 <footer>Synthetic workbench and separate illustrative strategy replay. Independent proposal; no live systems connected.<br>
-<i>Design patterns inspired by production FRAG risk reviews, 612-setting configuration governance, and $22M+ ARR / 112–118% NRR portfolio execution.</i></footer>
+<i>Design patterns inspired by production FRAG risk reviews, 612-setting configuration governance, and $22M+ ARR / 112–118% NRR portfolio execution.</i><br>
+<i>This operating pattern—executive scorecards, named control owners, early risk scoring, and Shadow-to-Enforced AI gates—transfers directly to enterprise delivery, GRC, and GCC operating rhythms.</i></footer>
 </main>
 <script>
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],cards=all('.card');
@@ -74,7 +85,8 @@ addEventListener('keydown',e=>{if(['INPUT','BUTTON'].includes(e.target.tagName))
 all('.gv').forEach((b,i)=>b.onclick=()=>{all('.gv').forEach(x=>x.classList.toggle('on',x==b));$('#gn').innerHTML=i?'<b>Q-48213 is held at the gate.</b> The out-of-band quote goes to the VP or Director for approval.':'<b>Q-48213 proceeds, with flags.</b> Missing support SKU and discount anomaly are logged without blocking.'});
 function roi(){const a=+$('#arr').value,r=+$('#risk').value;$('#av').textContent='$'+a+'M';$('#rv').textContent=r+'%';$('#h').textContent='$'+(a*.007).toFixed(1)+'M';$('#s').textContent='$'+(a*r*.002).toFixed(1)+'M'}
 $('#arr').oninput=$('#risk').oninput=roi;
+$('.gcc summary').onkeydown=e=>e.stopPropagation();
 $('#csv').onclick=()=>{const t=all('#reg tr').map(r=>[...r.cells].map(c=>c.textContent).join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='renewals-by-region.csv';a.click()};
 all('.k b').forEach(e=>{const t0=performance.now();(function f(t){const k=Math.min(Math.max((t-t0)/900,0),1);e.textContent=(e.dataset.p||'')+(e.dataset.v*(.6+.4*k)).toFixed(+e.dataset.d||0)+e.dataset.s;if(k<1)requestAnimationFrame(f)})(t0)});
-roi();show(0);
+document.addEventListener('DOMContentLoaded',roi);show(0);
 </script></body></html>
