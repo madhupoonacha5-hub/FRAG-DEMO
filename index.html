@@ -17,7 +17,14 @@ button.on{background:var(--ink);color:#fff;border-color:var(--ink)}button:focus-
 .note{margin-top:14px;padding:12px 14px;border-left:4px solid var(--am);background:#c98a2b14;border-radius:8px}
 input[type=range]{width:100%;accent-color:var(--te)}footer{margin-top:20px;font-size:13px;color:var(--mu)}
 .gcc{margin-top:18px;background:#fff;border:1px solid #dfded4;border-radius:18px;padding:16px 22px}.gcc summary{cursor:pointer;font:700 18px Georgia,serif}.gcc summary:focus-visible{outline:3px solid var(--am)}.gcc h3{font:700 16px Georgia,serif;margin:18px 0 0}
-@media print{nav,.bar{display:none}.card{display:block;box-shadow:none;margin-bottom:12px;break-inside:avoid}}
+.hl{animation:pulse 1.4s ease-in-out infinite;position:relative}
+tr.hl td{background:#f6d58a66}tr.hl td:first-child{box-shadow:inset 5px 0 var(--am);font-weight:700}
+.k.hl,.note.hl,p.hl{outline:3px solid var(--am);outline-offset:3px;border-radius:14px}
+table.dim tr:not(.hl):not(:first-child){opacity:.38}
+@keyframes pulse{50%{filter:brightness(.94)}}
+#tour{position:sticky;bottom:10px;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px 16px;background:var(--ink);color:#fff;border-radius:14px;box-shadow:0 14px 30px -12px #000a}
+#cap{flex:1 1 320px;font-size:16px}#cap small{display:block;color:#f6d58a;font-weight:700}#tour button{padding:6px 12px}
+@media print{#tour{display:none}nav,.bar{display:none}.card{display:block;box-shadow:none;margin-bottom:12px;break-inside:avoid}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <h1>Revenue Operations Command Center</h1>
@@ -61,6 +68,7 @@ input[type=range]{width:100%;accent-color:var(--te)}footer{margin-top:20px;font-
 <p>ARR at risk per year: <b id="rv">10%</b><input type="range" id="risk" min="2" max="25" value="10" aria-label="Percent of ARR at risk"></p>
 <div class="note">Recovered leakage: <b id="h">$6.3M</b> a year · ARR protected: <b id="s">$18.0M</b><br><span class="mu">Assumes 0.7% leakage recovery and 20% of at-risk ARR saved.</span></div></section>
 
+<div id="tour"><div id="cap" aria-live="polite"></div><button id="bk">◀ Back</button><button id="pp">❚❚ Pause</button><button id="nx">Next ▶</button></div>
 <details class="gcc"><summary>GCC operating view: how this pattern would run a capability centre</summary>
 <p class="mu">A proposed approach with illustrative items. Not live data or results from any organisation.</p>
 <h3>Executive scorecard</h3>
@@ -79,8 +87,43 @@ const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],ca
 let at=0,timer=null;
 const tabs=cards.map((c,i)=>{const b=document.createElement('button');b.textContent=c.dataset.n;b.onclick=()=>{stop();show(i)};$('#nav').append(b);return b});
 function show(i){at=(i+cards.length)%cards.length;cards.forEach((c,k)=>c.classList.toggle('on',k==at));tabs.forEach((b,k)=>b.classList.toggle('on',k==at));$('#pg').style.width=(at+1)/cards.length*100+'%'}
-function stop(){clearInterval(timer);timer=null;$('#play').textContent='▶ Play replay'}
-$('#play').onclick=()=>{if(timer)return stop();$('#play').textContent='❚❚ Pause';timer=setInterval(()=>show(at+1),5000)};
+const gcc=$('.gcc'),k=n=>`.kp .k:nth-child(${n})`,row=(c,n)=>`.card:nth-of-type(${c}) table tr:nth-child(${n})`;
+// [replay step (0-4, or 5 for GCC view), what to highlight, caption, action]
+const beats=[
+[0,k(1),'Start here: $182M of ARR is up for renewal.'],
+[0,k(4),'$14.6M is already flagged at risk, early enough to act.'],
+[0,row(1,3),'EMEA: forecast $44M is below commit $46M. Watch it.'],
+[0,row(1,5),'LATAM is marked at risk. This needs a named recovery plan.'],
+[1,row(2,3),'A quote that does not match the contract is blocked.'],
+[1,row(2,4),'Discounts outside the authority band need a human decision.'],
+[2,row(3,2),'Contoso Pharma: score 38, 142 days out. Executive outreach now.'],
+[2,row(3,3),'Litware Energy: fix the P1 and the invoice before renewal.'],
+[3,'#gn','Shadow mode: the gate recommends and nothing is blocked.',()=>gate(0)],
+[3,'#gn','Enforced mode: the same quote is now held for approval.',()=>gate(1)],
+[4,'.card:nth-of-type(5) .note','The payback case, using illustrative assumptions you can change.'],
+[5,'.gcc table:nth-of-type(1) tr:nth-child(6)','Same pattern for a GCC: one scorecard, including risk and resilience.'],
+[5,'.gcc .scroll:nth-of-type(2) tr:nth-child(2)','Every decision has options, an owner and a closure test.'],
+[5,'.gcc .scroll:nth-of-type(3) tr:nth-child(4)','By day 90: first quarterly review and a prioritised AI pipeline.']];
+let n=0;
+function clearHl(){all('.hl').forEach(e=>e.classList.remove('hl'));all('.dim').forEach(e=>e.classList.remove('dim'))}
+function gate(i){all('.gv')[i].onclick()}
+function beat(i){n=(i+beats.length)%beats.length;const [c,sel,text,act]=beats[n];clearHl();
+gcc.open=c==5;show(Math.min(c,4));if(act)act();
+let el;
+if(sel.startsWith('.gcc')){const m=sel.match(/(\d)\) tr:nth-child\((\d+)\)/);el=all('.gcc table')[m[1]-1].rows[m[2]-1]}
+else if(/table tr/.test(sel)){const m=sel.match(/type\((\d)\).*child\((\d+)\)/);el=cards[m[1]-1].querySelector('table').rows[m[2]-1]}
+else el=$(sel);
+el.classList.add('hl');const t=el.closest('table');if(t)t.classList.add('dim');
+$('#cap').innerHTML=`<small>${c==5?'GCC view':cards[c].dataset.n} · ${n+1} of ${beats.length}</small>${text}`;
+const r=el.getBoundingClientRect();if(timer&&(r.top<0||r.bottom>innerHeight-110))el.scrollIntoView({block:'center',behavior:'smooth'})}
+function label(){const on=!!timer;$('#play').textContent=on?'❚❚ Pause':'▶ Play replay';$('#pp').textContent=on?'❚❚ Pause':'▶ Play'}
+function stop(){clearInterval(timer);timer=null;label()}
+function start(){clearInterval(timer);timer=setInterval(()=>beat(n+1),4000);label();beat(n)}
+$('#play').onclick=$('#pp').onclick=()=>timer?stop():start();
+$('#nx').onclick=()=>{stop();beat(n+1)};$('#bk').onclick=()=>{stop();beat(n-1)};
+// Any click or manual navigation hands control to the viewer.
+$('main').addEventListener('pointerdown',e=>{if(!e.target.closest('#tour,#play'))stop()});
+tabs.forEach((b,i)=>b.onclick=()=>{stop();clearHl();show(i);n=beats.findIndex(x=>x[0]==i);$('#cap').textContent='Paused. Press Play to continue the guided replay.'});
 addEventListener('keydown',e=>{if(['INPUT','BUTTON'].includes(e.target.tagName))return;if(e.key=='ArrowRight'){stop();show(at+1)}if(e.key=='ArrowLeft'){stop();show(at-1)}if(e.key==' '){e.preventDefault();$('#play').click()}});
 all('.gv').forEach((b,i)=>b.onclick=()=>{all('.gv').forEach(x=>x.classList.toggle('on',x==b));$('#gn').innerHTML=i?'<b>Q-48213 is held at the gate.</b> The out-of-band quote goes to the VP or Director for approval.':'<b>Q-48213 proceeds, with flags.</b> Missing support SKU and discount anomaly are logged without blocking.'});
 function roi(){const a=+$('#arr').value,r=+$('#risk').value;$('#av').textContent='$'+a+'M';$('#rv').textContent=r+'%';$('#h').textContent='$'+(a*.007).toFixed(1)+'M';$('#s').textContent='$'+(a*r*.002).toFixed(1)+'M'}
@@ -89,4 +132,5 @@ $('.gcc summary').onkeydown=e=>e.stopPropagation();
 $('#csv').onclick=()=>{const t=all('#reg tr').map(r=>[...r.cells].map(c=>c.textContent).join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='renewals-by-region.csv';a.click()};
 all('.k b').forEach(e=>{const t0=performance.now();(function f(t){const k=Math.min(Math.max((t-t0)/900,0),1);e.textContent=(e.dataset.p||'')+(e.dataset.v*(.6+.4*k)).toFixed(+e.dataset.d||0)+e.dataset.s;if(k<1)requestAnimationFrame(f)})(t0)});
 document.addEventListener('DOMContentLoaded',roi);show(0);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){beat(0);label()}else start();
 </script></body></html>
